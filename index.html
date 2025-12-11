@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simulador – Funciones Exponenciales y Logarítmicas</title>
+  <style>
+    :root{
+      --bg:#020617;
+      --panel:#020617;
+      --card:#0b1220;
+      --accent:#22c55e;
+      --accent-soft:#4ade80;
+      --border:#1f2937;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --mono:"JetBrains Mono","Fira Code",monospace;
+      --radius:12px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+      background:radial-gradient(circle at top,#1e293b 0,#020617 55%);
+      color:var(--text);
+      min-height:100vh;
+    }
+    #konrad-rail{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        linear-gradient(120deg,rgba(34,197,94,.08),transparent 55%),
+        radial-gradient(circle at 12% 20%,rgba(52,211,153,.18),transparent 60%),
+        radial-gradient(circle at 90% 80%,rgba(56,189,248,.1),transparent 65%);
+      opacity:.9;
+      z-index:-1;
+    }
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding:20px 16px 40px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:18px;
+    }
+    header img{
+      height:52px;
+      width:auto;
+      border-radius:8px;
+      background:#fff;
+      padding:4px 6px;
+    }
+    header h1{
+      font-size:1.05rem;
+      font-weight:600;
+    }
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      padding:2px 8px;
+      border-radius:999px;
+      background:rgba(34,197,94,.1);
+      color:var(--accent-soft);
+      font-size:.7rem;
+      font-weight:500;
+      margin-top:2px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr);
+      gap:16px;
+    }
+    @media(max-width:900px){
+      .grid{grid-template-columns:1fr;}
+    }
+    .card{
+      background:linear-gradient(135deg,#020617,#020617 40%,#020617);
+      border-radius:var(--radius);
+      border:1px solid rgba(148,163,184,.35);
+      padding:14px 14px 16px;
+      box-shadow:0 18px 40px rgba(15,23,42,.7);
+    }
+    h2{
+      font-size:.98rem;
+      margin-bottom:6px;
+    }
+    label{
+      font-size:.75rem;
+      color:var(--muted);
+      display:block;
+      margin-bottom:2px;
+    }
+    input,select{
+      width:100%;
+      padding:6px 8px;
+      border-radius:8px;
+      border:1px solid rgba(148,163,184,.5);
+      background:#020617;
+      color:var(--text);
+      font-size:.8rem;
+    }
+    input:focus,select:focus{
+      outline:1px solid var(--accent-soft);
+      border-color:var(--accent-soft);
+    }
+    .row{
+      display:flex;
+      gap:8px;
+    }
+    .row>div{flex:1;}
+    .mono{font-family:var(--mono);}
+    .muted{color:var(--muted);font-size:.75rem;}
+    .footer{
+      margin-top:8px;
+      font-size:.72rem;
+      color:var(--muted);
+    }
+    button{
+      border:none;
+      border-radius:999px;
+      padding:7px 14px;
+      font-size:.8rem;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      white-space:nowrap;
+    }
+    .primary{
+      background:linear-gradient(135deg,var(--accent),var(--accent-soft));
+      color:#022c22;
+      font-weight:600;
+    }
+    .ghost{
+      background:transparent;
+      border:1px solid rgba(148,163,184,.6);
+      color:var(--text);
+    }
+    .pill-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-bottom:6px;
+    }
+    .pill-row label{
+      display:flex;
+      align-items:center;
+      gap:4px;
+      font-size:.75rem;
+      color:var(--muted);
+    }
+    .pill-row input[type="checkbox"]{
+      width:auto;
+    }
+    canvas{
+      width:100%;
+      height:320px;
+      background:#020617;
+      border-radius:10px;
+      border:1px solid rgba(30,41,59,1);
+    }
+    #status{
+      font-size:.75rem;
+      min-height:22px;
+    }
+    #status.ok{color:#4ade80;}
+    #status.err{color:#fca5a5;}
+    .view-tabs{
+      display:flex;
+      gap:6px;
+      margin-bottom:6px;
+      flex-wrap:wrap;
+    }
+    .tab-btn{
+      padding:5px 10px;
+      font-size:.75rem;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.6);
+      background:transparent;
+      color:var(--muted);
+      cursor:pointer;
+    }
+    .tab-btn.active{
+      background:rgba(34,197,94,.12);
+      border-color:var(--accent-soft);
+      color:var(--accent-soft);
+    }
+    .examples-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:6px;
+    }
+    .examples-row button{
+      font-size:.75rem;
+      padding:5px 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="konrad-rail" aria-hidden="true"></div>
+
+  <div class="container">
+    <header>
+      <img src="https://www.konradlorenz.edu.co/wp-content/themes/andreco/images/logo-konrad.png" alt="Logo Konrad">
+      <div>
+        <h1>Simulador – Funciones Exponenciales y Logarítmicas para Negocios</h1>
+        <span class="tag">Matemáticas para la administración y los negocios</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- CONTROLES -->
+      <section class="card">
+        <h2>Modelo general de crecimiento de ventas</h2>
+        <p class="muted" style="margin-bottom:8px;">
+          Trabajamos con el modelo <span class="mono">V(t) = V₀ · (1 + r)<sup>t</sup></span>, donde:
+          <br>· <span class="mono">V₀</span>: ventas iniciales (en miles).
+          <br>· <span class="mono">r</span>: tasa de crecimiento mensual.
+        </p>
+
+        <div class="row" style="margin-bottom:6px;">
+          <div>
+            <label for="escenario">Escenario</label>
+            <select id="escenario">
+              <option value="aurenka">Aurenka – 5 mil iniciales, 20% mensual (meta 25 mil)</option>
+              <option value="kit">Kit sustentable – 3 mil iniciales, 15% mensual (meta 10 mil)</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+          <div>
+            <label for="meses">Meses a proyectar</label>
+            <input id="meses" type="number" min="1" max="60" value="12">
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:6px;">
+          <div>
+            <label for="v0">Ventas iniciales V₀ (miles)</label>
+            <input id="v0" type="number" step="0.01" value="5">
+          </div>
+          <div>
+            <label for="tasa">% crecimiento mensual (r)</label>
+            <input id="tasa" type="number" step="0.01" value="20">
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:6px;">
+          <div>
+            <label for="meta">Meta de ventas (miles)</label>
+            <input id="meta" type="number" step="0.01" value="25">
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button id="btnCalc" class="primary" type="button">Actualizar simulación</button>
+          </div>
+        </div>
+
+        <p class="footer">
+          Usa Aurenka (5 → 25 mil) o el Kit (3 → 10 mil) para replicar los casos del recurso.
+          También puedes definir un escenario propio para otra empresa.
+        </p>
+
+        <hr style="border:none;border-top:1px solid rgba(30,41,59,0.9);margin:10px 8px;">
+
+        <h3 style="font-size:0.85rem;margin-bottom:4px;">Cómo usar el simulador</h3>
+        <ol class="muted" style="font-size:0.72rem;padding-left:16px;display:flex;flex-direction:column;gap:2px;margin-bottom:6px;">
+          <li>Elige un escenario o ajusta V₀, la tasa y la meta.</li>
+          <li>Haz clic en <b>“Actualizar simulación”</b>.</li>
+          <li>Cambia entre <b>V(t)</b> y <b>t(V)</b> con las pestañas superiores.</li>
+          <li>Pasa el cursor sobre la gráfica para ver los <b>valores y su interpretación</b> en cada punto.</li>
+        </ol>
+
+        <hr style="border:none;border-top:1px solid rgba(30,41,59,0.9);margin:8px 8px 6px;">
+
+        <p class="muted">Ejemplos rápidos</p>
+        <div class="examples-row">
+          <button type="button" class="ghost" id="btnEjAurenka">Caso Aurenka</button>
+          <button type="button" class="ghost" id="btnEjKit">Caso Kit sustentable</button>
+        </div>
+      </section>
+
+      <!-- GRÁFICOS -->
+      <section class="card">
+        <h2>Visualización gráfica</h2>
+        <p class="muted" style="margin-bottom:6px;">
+          Analiza la forma de la función exponencial y de su inversa logarítmica. 
+          Pasa el cursor sobre la curva para ver el punto y su lectura.
+        </p>
+
+        <div class="view-tabs">
+          <button type="button" class="tab-btn active" id="tab-exp">Vista exponencial V(t)</button>
+          <button type="button" class="tab-btn" id="tab-log">Vista logarítmica t(V)</button>
+        </div>
+
+        <div class="pill-row">
+          <label><input type="checkbox" id="chkCurva" checked> Curva principal</label>
+          <label><input type="checkbox" id="chkMeta" checked> Línea de meta</label>
+          <label><input type="checkbox" id="chkPunto" checked> Punto donde se alcanza la meta</label>
+        </div>
+
+        <div id="status"></div>
+        <canvas id="grafico" width="600" height="320"></canvas>
+
+        <p class="footer" id="texto-ejes">
+          Vista exponencial: eje horizontal = tiempo (meses), eje vertical = ventas (miles de unidades).
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const escenarioSel = document.getElementById('escenario');
+    const v0Input = document.getElementById('v0');
+    const tasaInput = document.getElementById('tasa');
+    const mesesInput = document.getElementById('meses');
+    const metaInput = document.getElementById('meta');
+    const statusEl = document.getElementById('status');
+    const canvas = document.getElementById('grafico');
+    const ctx = canvas.getContext('2d');
+    const chkCurva = document.getElementById('chkCurva');
+    const chkMeta = document.getElementById('chkMeta');
+    const chkPunto = document.getElementById('chkPunto');
+    const tabExp = document.getElementById('tab-exp');
+    const tabLog = document.getElementById('tab-log');
+    const textoEjes = document.getElementById('texto-ejes');
+    const btnEjAurenka = document.getElementById('btnEjAurenka');
+    const btnEjKit = document.getElementById('btnEjKit');
+
+    let viewMode = 'exp'; // 'exp' o 'log'
+    let ultimoLog = null; // para el punto de meta
+    let simGeomExp = null;
+    let simGeomLog = null;
+    let lastParams = null;
+    let hoverInfo = null; // {mode,xCanvas,yCanvas,lines[]}
+
+    function formatea(num){
+      if(isNaN(num)) return '';
+      return num.toFixed(2).replace('.',',');
+    }
+
+    escenarioSel.addEventListener('change',()=>{
+      const esc = escenarioSel.value;
+      if(esc === 'aurenka'){
+        v0Input.value = 5;
+        tasaInput.value = 20;
+        mesesInput.value = 12;
+        metaInput.value = 25;
+      }else if(esc === 'kit'){
+        v0Input.value = 3;
+        tasaInput.value = 15;
+        mesesInput.value = 12;
+        metaInput.value = 10;
+      }
+    });
+
+    document.getElementById('btnCalc').addEventListener('click', ()=>{
+      actualizarSimulacion();
+    });
+
+    chkCurva.addEventListener('change', ()=>actualizarSimulacion(false));
+    chkMeta.addEventListener('change', ()=>actualizarSimulacion(false));
+    chkPunto.addEventListener('change', ()=>actualizarSimulacion(false));
+
+    tabExp.addEventListener('click',()=>{
+      viewMode='exp';
+      tabExp.classList.add('active');
+      tabLog.classList.remove('active');
+      textoEjes.textContent = 'Vista exponencial: eje horizontal = tiempo (meses), eje vertical = ventas (miles de unidades).';
+      actualizarSimulacion(false);
+    });
+    tabLog.addEventListener('click',()=>{
+      viewMode='log';
+      tabLog.classList.add('active');
+      tabExp.classList.remove('active');
+      textoEjes.textContent = 'Vista logarítmica: eje horizontal = ventas (miles), eje vertical = tiempo (meses).';
+      actualizarSimulacion(false);
+    });
+
+    btnEjAurenka.addEventListener('click',()=>{
+      escenarioSel.value = 'aurenka';
+      v0Input.value = 5;
+      tasaInput.value = 20;
+      mesesInput.value = 12;
+      metaInput.value = 25;
+      actualizarSimulacion();
+    });
+
+    btnEjKit.addEventListener('click',()=>{
+      escenarioSel.value = 'kit';
+      v0Input.value = 3;
+      tasaInput.value = 15;
+      mesesInput.value = 12;
+      metaInput.value = 10;
+      actualizarSimulacion();
+    });
+
+    function limpiarGrafico(){
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0,0,w,h);
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0,0,w,h);
+    }
+
+    function actualizarSimulacion(mostrarMensaje = true){
+      statusEl.textContent = '';
+      statusEl.className = '';
+      ultimoLog = null;
+
+      const V0 = parseFloat(v0Input.value);
+      const tasa = parseFloat(tasaInput.value);
+      const nMeses = parseInt(mesesInput.value,10);
+      const meta = parseFloat(metaInput.value);
+
+      if(isNaN(V0) || isNaN(tasa) || isNaN(nMeses) || nMeses<=0){
+        statusEl.textContent = 'Verifica los parámetros: deben ser numéricos y el número de meses mayor que cero.';
+        statusEl.className = 'err';
+        limpiarGrafico();
+        return;
+      }
+
+      const r = tasa/100;
+      const base = 1 + r;
+
+      const datosExp = [];
+      let maxV = meta || 0;
+      for(let t=0;t<=nMeses;t++){
+        const valor = V0 * Math.pow(base,t);
+        datosExp.push({t, valor});
+        if(valor > maxV) maxV = valor;
+      }
+      if(maxV === 0) maxV = V0;
+
+      // Guardamos último estado numérico
+      lastParams = {
+        V0,
+        base,
+        meta,
+        nMeses,
+        datosExp,
+        maxVExp:maxV
+      };
+
+      // Cálculo del tiempo con logaritmos (si aplica)
+      if(!isNaN(meta) && meta>0 && base>1 && meta>V0){
+        const ratio = meta/V0;
+        const num = Math.log(ratio);
+        const den = Math.log(base);
+        const tLog = num/den;
+        ultimoLog = {meta,V0,base,ratio,num,den,tLog};
+      }else if(meta && meta<=V0){
+        ultimoLog = {meta,V0,base,ratio:meta/V0,num:0,den:1,tLog:0};
+      }
+
+      if(viewMode === 'exp'){
+        dibujarExponencial(datosExp, meta, maxV);
+      }else{
+        dibujarLogaritmica(V0, base, meta, datosExp);
+      }
+
+      // Si hay tooltip activo, lo pintamos encima
+      if(hoverInfo && hoverInfo.mode === viewMode){
+        dibujarTooltip();
+      }
+
+      if(mostrarMensaje){
+        statusEl.textContent = 'Simulación actualizada. Compara la forma de la exponencial y su inversa logarítmica.';
+        statusEl.className = 'ok';
+      }
+    }
+
+    function dibujarExponencial(datos, meta, maxV){
+      const w = canvas.width;
+      const h = canvas.height;
+      limpiarGrafico();
+
+      const margenIzq = 45;
+      const margenDer = 12;
+      const margenSup = 16;
+      const margenInf = 32;
+
+      const ancho = w - margenIzq - margenDer;
+      const alto = h - margenSup - margenInf;
+
+      const maxT = datos[datos.length-1].t;
+      const minT = 0;
+      const minV = 0;
+
+      // Guardamos geometría
+      simGeomExp = {
+        mIzq:margenIzq,
+        mDer:margenDer,
+        mSup:margenSup,
+        mInf:margenInf,
+        ancho,
+        alto,
+        minT,
+        maxT,
+        minV,
+        maxV,
+        w,
+        h
+      };
+
+      // Ejes
+      ctx.strokeStyle = 'rgba(148,163,184,0.7)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(margenIzq, margenSup);
+      ctx.lineTo(margenIzq, h - margenInf);
+      ctx.lineTo(w - margenDer, h - margenInf);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(148,163,184,0.8)';
+      ctx.font = '10px system-ui';
+
+      const pasosGrid = 4;
+      for(let i=1;i<=pasosGrid;i++){
+        const yVal = (maxV/pasosGrid)*i;
+        const y = h - margenInf - (yVal - minV)/(maxV-minV||1)*alto;
+        ctx.strokeStyle = 'rgba(30,41,59,0.8)';
+        ctx.beginPath();
+        ctx.moveTo(margenIzq, y);
+        ctx.lineTo(w - margenDer, y);
+        ctx.stroke();
+        ctx.fillText(formatea(yVal), 4, y+3);
+      }
+
+      for(let t=1;t<=maxT;t++){
+        const x = margenIzq + (t-minT)/(maxT-minT||1)*ancho;
+        ctx.strokeStyle = 'rgba(30,41,59,0.8)';
+        ctx.beginPath();
+        ctx.moveTo(x, margenSup);
+        ctx.lineTo(x, h - margenInf);
+        ctx.stroke();
+        ctx.fillText(t.toString(), x-3, h-18);
+      }
+
+      // Curva V(t)
+      if(chkCurva.checked){
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        datos.forEach((p,i)=>{
+          const x = margenIzq + (p.t-minT)/(maxT-minT||1)*ancho;
+          const y = h - margenInf - (p.valor-minV)/(maxV-minV||1)*alto;
+          if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        });
+        ctx.stroke();
+      }
+
+      // Meta
+      if(chkMeta.checked && meta && meta>0){
+        const yMeta = h - margenInf - (meta-minV)/(maxV-minV||1)*alto;
+        ctx.strokeStyle = 'rgba(239,68,68,0.9)';
+        ctx.setLineDash([5,4]);
+        ctx.beginPath();
+        ctx.moveTo(margenIzq, yMeta);
+        ctx.lineTo(w - margenDer, yMeta);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(239,68,68,0.9)';
+        ctx.fillText('Meta: '+formatea(meta)+' mil', margenIzq+6, yMeta-4);
+      }
+
+      // Punto de meta
+      if(chkPunto.checked && ultimoLog && ultimoLog.base>1 && ultimoLog.meta>ultimoLog.V0){
+        const tLog = ultimoLog.tLog;
+        if(tLog>=0 && tLog<=maxT+2){
+          const xP = margenIzq + (tLog-minT)/(maxT-minT||1)*ancho;
+          const yP = h - margenInf - (ultimoLog.meta-minV)/(maxV-minV||1)*alto;
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.arc(xP,yP,4,0,Math.PI*2);
+          ctx.fill();
+          ctx.fillStyle = '#e5e7eb';
+          ctx.font = '10px system-ui';
+          ctx.fillText(`Meta ≈ mes ${tLog.toFixed(2)}`, xP+6, yP-4);
+        }
+      }
+
+      // Etiquetas de ejes
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '11px system-ui';
+      ctx.fillText('t (Meses)', w/2 - 20, h-8);
+      ctx.save();
+      ctx.translate(10, h/2+25);
+      ctx.rotate(-Math.PI/2);
+      ctx.fillText('V(t) – Ventas (miles de unidades)', 0,0);
+      ctx.restore();
+    }
+
+    function dibujarLogaritmica(V0, base, meta, datosExp){
+      const w = canvas.width;
+      const h = canvas.height;
+      limpiarGrafico();
+
+      const margenIzq = 45;
+      const margenDer = 12;
+      const margenSup = 16;
+      const margenInf = 32;
+
+      const ancho = w - margenIzq - margenDer;
+      const alto = h - margenSup - margenInf;
+
+      let maxV = 0;
+      datosExp.forEach(p => { if(p.valor > maxV) maxV = p.valor; });
+      if(meta && meta>maxV) maxV = meta;
+      if(maxV === 0) maxV = V0*2;
+
+      const minV = V0>0 ? V0 : 0.001;
+      let maxT = 1;
+      if(base>0 && base!==1){
+        maxT = Math.log(maxV/minV)/Math.log(base);
+        if(maxT<0) maxT = Math.abs(maxT);
+      }
+
+      // Guardamos geometría
+      simGeomLog = {
+        mIzq:margenIzq,
+        mDer:margenDer,
+        mSup:margenSup,
+        mInf:margenInf,
+        ancho,
+        alto,
+        minV,
+        maxV,
+        maxT,
+        w,
+        h
+      };
+
+      // Ejes
+      ctx.strokeStyle = 'rgba(148,163,184,0.7)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(margenIzq, margenSup);
+      ctx.lineTo(margenIzq, h - margenInf);
+      ctx.lineTo(w - margenDer, h - margenInf);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(148,163,184,0.8)';
+      ctx.font = '10px system-ui';
+
+      const pasosGridY = 4;
+      for(let i=1;i<=pasosGridY;i++){
+        const tVal = (maxT/pasosGridY)*i;
+        const y = h - margenInf - (tVal/(maxT||1))*alto;
+        ctx.strokeStyle = 'rgba(30,41,59,0.8)';
+        ctx.beginPath();
+        ctx.moveTo(margenIzq, y);
+        ctx.lineTo(w - margenDer, y);
+        ctx.stroke();
+        ctx.fillText(tVal.toFixed(1), 8, y+3);
+      }
+
+      const pasosGridX = 4;
+      for(let i=0;i<=pasosGridX;i++){
+        const vVal = minV + (maxV-minV)*(i/pasosGridX);
+        const x = margenIzq + (vVal-minV)/(maxV-minV||1)*ancho;
+        ctx.strokeStyle = 'rgba(30,41,59,0.8)';
+        ctx.beginPath();
+        ctx.moveTo(x, margenSup);
+        ctx.lineTo(x, h - margenInf);
+        ctx.stroke();
+        ctx.fillText(formatea(vVal), x-8, h-18);
+      }
+
+      // Curva t(V)
+      if(chkCurva.checked && base>0 && base!==1){
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const pasos = 80;
+        for(let i=0;i<=pasos;i++){
+          const v = minV + (maxV-minV)*(i/pasos);
+          const t = Math.log(v/minV)/Math.log(base || 1.00001);
+          const x = margenIzq + (v-minV)/(maxV-minV||1)*ancho;
+          const y = h - margenInf - (t/(maxT||1))*alto;
+          if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      }
+
+      // Meta como línea vertical
+      if(meta && meta>minV && chkMeta.checked){
+        const xMeta = margenIzq + (meta-minV)/(maxV-minV||1)*ancho;
+        ctx.strokeStyle = 'rgba(239,68,68,0.9)';
+        ctx.setLineDash([5,4]);
+        ctx.beginPath();
+        ctx.moveTo(xMeta, margenSup);
+        ctx.lineTo(xMeta, h - margenInf);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(239,68,68,0.9)';
+        ctx.fillText('Meta: '+formatea(meta)+' mil', xMeta-20, margenSup+10);
+      }
+
+      // Punto de meta
+      if(chkPunto.checked && ultimoLog && ultimoLog.base>1 && ultimoLog.meta>ultimoLog.V0){
+        const {meta:Vmeta, tLog} = ultimoLog;
+        if(Vmeta>=minV && Vmeta<=maxV){
+          const xP = margenIzq + (Vmeta-minV)/(maxV-minV||1)*ancho;
+          const yP = h - margenInf - (tLog/(maxT||1))*alto;
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.arc(xP,yP,4,0,Math.PI*2);
+          ctx.fill();
+          ctx.fillStyle = '#e5e7eb';
+          ctx.font = '10px system-ui';
+          ctx.fillText(`t ≈ ${tLog.toFixed(2)} meses`, xP+6, yP-4);
+        }
+      }
+
+      // Etiquetas de ejes
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '11px system-ui';
+      ctx.fillText('V (miles de unidades)', w/2 - 40, h-8);
+      ctx.save();
+      ctx.translate(10, h/2+25);
+      ctx.rotate(-Math.PI/2);
+      ctx.fillText('t(V) – Tiempo (meses)', 0,0);
+      ctx.restore();
+    }
+
+    // TOOLTIP Y HOVER
+    function dibujarTooltip(){
+      if(!hoverInfo) return;
+
+      const g = (hoverInfo.mode === 'exp') ? simGeomExp : simGeomLog;
+      if(!g) return;
+
+      const {xCanvas,yCanvas,lines} = hoverInfo;
+
+      ctx.save();
+
+      // Líneas guía
+      ctx.strokeStyle = 'rgba(148,163,184,0.7)';
+      ctx.setLineDash([3,3]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(xCanvas, g.mSup);
+      ctx.lineTo(xCanvas, g.h - g.mInf);
+      ctx.moveTo(g.mIzq, yCanvas);
+      ctx.lineTo(g.w - g.mDer, yCanvas);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Punto
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(xCanvas,yCanvas,4,0,Math.PI*2);
+      ctx.fill();
+
+      // Caja de texto
+      const padding = 6;
+      const lineHeight = 13;
+      const boxWidth = 190;
+      const boxHeight = padding*2 + lineHeight*lines.length;
+
+      let boxX = xCanvas + 10;
+      let boxY = yCanvas - boxHeight - 10;
+
+      if(boxX + boxWidth > g.w - 4){
+        boxX = xCanvas - boxWidth - 10;
+      }
+      if(boxX < 4) boxX = 4;
+
+      if(boxY < 4){
+        boxY = yCanvas + 14;
+        if(boxY + boxHeight > g.h - 4){
+          boxY = g.h - boxHeight - 4;
+        }
+      }
+
+      ctx.fillStyle = 'rgba(15,23,42,0.96)';
+      ctx.strokeStyle = 'rgba(148,163,184,0.8)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '11px system-ui';
+      lines.forEach((txt, idx)=>{
+        ctx.fillText(txt, boxX + padding, boxY + padding + lineHeight*(idx+0.8));
+      });
+
+      ctx.restore();
+    }
+
+    canvas.addEventListener('mousemove',(ev)=>{
+      const rect = canvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+
+      if(viewMode === 'exp'){
+        if(!simGeomExp || !lastParams) return;
+        const g = simGeomExp;
+        if(x<g.mIzq || x>g.w-g.mDer || y<g.mSup || y>g.h-g.mInf){
+          if(hoverInfo){
+            hoverInfo = null;
+            actualizarSimulacion(false);
+          }
+          return;
+        }
+        const {V0, base} = lastParams;
+        if(!base || base<=0){
+          hoverInfo = null;
+          return;
+        }
+        const t = g.minT + ((x - g.mIzq)/(g.ancho || 1))*((g.maxT - g.minT) || 1);
+        const V = V0 * Math.pow(base, t);
+
+        const yCanvas = g.h - g.mInf - (V - g.minV)/(g.maxV - g.minV || 1)*g.alto;
+
+        hoverInfo = {
+          mode:'exp',
+          xCanvas:x,
+          yCanvas:yCanvas,
+          lines:[
+            `t ≈ ${t.toFixed(2)} meses`,
+            `V(t) ≈ ${V.toFixed(2)} mil`
+          ]
+        };
+        actualizarSimulacion(false);
+      }else{
+        if(!simGeomLog || !lastParams) return;
+        const g = simGeomLog;
+        if(x<g.mIzq || x>g.w-g.mDer || y<g.mSup || y>g.h-g.mInf){
+          if(hoverInfo){
+            hoverInfo = null;
+            actualizarSimulacion(false);
+          }
+          return;
+        }
+        const {V0, base} = lastParams;
+        if(!base || base<=0 || base===1 || !V0 || V0<=0){
+          hoverInfo = null;
+          return;
+        }
+        const V = g.minV + ((x - g.mIzq)/(g.ancho || 1))*((g.maxV - g.minV) || 1);
+        const t = Math.log(V/V0)/Math.log(base);
+
+        const yCanvas = g.h - g.mInf - (t/(g.maxT || 1))*g.alto;
+
+        hoverInfo = {
+          mode:'log',
+          xCanvas:x,
+          yCanvas:yCanvas,
+          lines:[
+            `V ≈ ${V.toFixed(2)} mil`,
+            `t(V) ≈ ${t.toFixed(2)} meses`
+          ]
+        };
+        actualizarSimulacion(false);
+      }
+    });
+
+    canvas.addEventListener('mouseleave',()=>{
+      if(hoverInfo){
+        hoverInfo = null;
+        actualizarSimulacion(false);
+      }
+    });
+
+    // Inicial
+    actualizarSimulacion();
+  </script>
+</body>
+</html>
